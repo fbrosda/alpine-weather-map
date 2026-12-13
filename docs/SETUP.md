@@ -56,7 +56,7 @@ rest lands with the branch that needs it.
 
 | Workspace | Runtime | Dev |
 | --- | --- | --- |
-| root | — | `typescript` (5.x), `prettier`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-config-prettier`, `eslint-plugin-svelte`, `svelte-eslint-parser`, `globals`, `svelte` (peer of the Svelte plugin) |
+| root | — | `typescript` (5.x), `prettier`, `prettier-plugin-svelte`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-config-prettier`, `eslint-plugin-svelte`, `svelte-eslint-parser`, `globals`, `svelte` (peer of the Svelte plugin) |
 | `packages/shared` | `h3-js`, `zod` | `vitest` |
 | `apps/backend` | `fastify`, `@fastify/compress`, `@fastify/static`, `h3-js`, `geojson-vt`, `vt-pbf`, `pmtiles`, `@jsquash/webp`, `p-limit`, `zod` | `tsx`, `vitest`, `@types/node`, `@types/geojson-vt`, `@types/vt-pbf` |
 | `apps/frontend` | `svelte`, `maplibre-gl`, `uplot` | `vite`, `@sveltejs/vite-plugin-svelte`, `svelte-check`, `@playwright/test` |

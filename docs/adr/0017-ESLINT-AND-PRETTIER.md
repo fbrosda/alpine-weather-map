@@ -20,8 +20,9 @@ Constraints:
 ## Decision
 
 - **Prettier is the only formatter.** Default settings (`{}` in `.prettierrc.json`, per
-  `AGENTS.md` §5), `.prettierignore` for `node_modules`, build output, the lockfile, generated data
-  and Markdown (prose is hand-wrapped and reviewed by reading). `pnpm format` writes,
+  `AGENTS.md` §5), `prettier-plugin-svelte` so `.svelte` files are formatted by the same formatter
+  instead of being excluded, `.prettierignore` for `node_modules`, build output, the lockfile,
+  generated data and Markdown (prose is hand-wrapped and reviewed by reading). `pnpm format` writes,
   `pnpm format:check` verifies; formatting is never delegated to ESLint.
 - **ESLint 10 with a flat config at the repository root** (`eslint.config.js`):
   `@eslint/js` recommended, `typescript-eslint` recommended **without type information**,
