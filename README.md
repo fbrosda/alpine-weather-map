@@ -105,4 +105,9 @@ Tyrol through additional provider adapters.
 
 ## License
 
-Not decided yet; the code licence must not imply rights to the upstream station data.
+Code and documentation in this repository are licensed under the **BSD 3-Clause License**
+(`SPDX-License-Identifier: BSD-3-Clause`), see [LICENSE](LICENSE). Copyright (c) 2026 Fabian Brosda.
+
+The licence covers this repository's code, not the upstream data: LWD Bayern observations remain
+subject to the provider's terms and are not redistributed here, DWD data is CC-BY 4.0, and
+Mapterhorn tiles require attribution. See [ADR-0011](docs/adr/0011-BSD-3-CLAUSE-LICENSE.md).

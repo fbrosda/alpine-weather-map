@@ -105,6 +105,9 @@ Never work on two branches in one worktree, and never create a nested checkout i
   live calls, in tests.
 - **DWD** data (Bright Sky, CDC) is CC-BY 4.0: attribution required in the UI.
 - **Mapterhorn** requires attribution (`© Mapterhorn`) in the UI and in generated documents.
+- The code is BSD-3-Clause ([ADR-0011](docs/adr/0011-BSD-3-CLAUSE-LICENSE.md)); it does not grant
+  rights to upstream data. New runtime dependencies must be permissively licensed; anything else
+  needs an ADR first.
 - Network calls from the backend set an honest User-Agent, cap concurrency, use conditional
   requests where supported, and back off on errors. Never poll faster than the source's cadence.
 - Station timestamps are stored as UTC epoch seconds. Local time is a presentation concern.
