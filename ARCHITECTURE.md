@@ -73,6 +73,7 @@ sampling) runs once per source or DEM change, and the 10-minute cycle is a fit o
 | DWD Bright Sky | air temp, wind, humidity, pressure | hourly / current | ~120 Bavarian stations incl. valleys | CC-BY 4.0 |
 | DWD CDC daily | snow depth, daily aggregates | daily | ~150 Bavarian stations | CC-BY 4.0 |
 | Mapterhorn | Terrarium elevation, 512 px tiles | static, versioned | global 30 m, lidar where available | free with attribution |
+| OpenFreeMap (OSM) | vector basemap: water, roads, boundaries, labels | hosted, continuously updated | global | ODbL data, OpenMapTiles schema, attribution |
 
 Exact endpoints, field mappings and caveats: [`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md).
 The absence of valley stations in LWD alone is why DWD is a Phase 1 requirement, not an
@@ -105,6 +106,9 @@ source means "run again", not "redraw a boundary"; only new cells are sampled.
 Expected scale: the current network (~140 stations, `R` = 25 km) covers roughly 1.5× the former
 Bavarian-Alps polygon, on the order of 200k cells at r9 (~29k at r8, ~4k at r7). Measure in M1 and
 watch it as providers are added.
+
+The basemap is deliberately outside this pipeline: it is hosted by OpenFreeMap and requested by the
+browser directly, so growing coverage never triggers a base-map extraction (ADR-0015).
 
 ## 6. Runtime pipeline
 
@@ -141,6 +145,10 @@ Delivery: built in-process from the in-memory snapshot and grid, cached in an LR
 `Cache-Control: public, max-age=60, stale-while-revalidate=300`, gzip via Fastify. The database is
 never on the request path (ADR-0005). Typical cost per tile: ~1–2 ms of encoding, ~4 KB gzipped.
 
+Cartography is not served from here: the browser requests the basemap from OpenFreeMap and the
+display DEM from Mapterhorn directly (ADR-0007, ADR-0015). A failed basemap request leaves a grey
+background with working hexagons, not an empty page.
+
 **Why MVT server-side** — measured on a res-9 tile (~154 cells): JSON payload 6.5 KB raw /
 2.9 KB gzip, MVT ~6.6 KB raw / ~4 KB gzip. The difference is noise next to a single Mapterhorn
 raster tile (~182 KB). Server-side MVT removes two browser dependencies, keeps one implementation
@@ -160,9 +168,13 @@ of cell→tile assignment, and gives HTTP caching; see ADR-0003.
 
 Single map view, no routing:
 
-- Mapterhorn `raster-dem` (`terrarium`, 512 px, display `maxzoom: 12`, overzoomed above),
-  optional hillshade, `map.setTerrain()` with modest exaggeration. Fill layers drape onto the
-  terrain mesh, so hexagons follow the relief without extrusion.
+- Mapterhorn `raster-dem` (`terrarium`, 512 px, display `maxzoom: 12`, overzoomed above) as a single
+  source for both `map.setTerrain()` and an explicit `hillshade` layer — relief is what makes the
+  map read as terrain. Fill layers drape onto the terrain mesh, so hexagons follow the relief
+  without extrusion.
+- Basemap: hosted OpenFreeMap style (`positron` light, `dark`), quiet by default; the style URL is
+  configuration, and no cartography is served by this app (ADR-0015). Layer order: water and
+  landcover → hillshade → roads and boundaries → labels → weather hexagons → legend.
 - Five vector sources (`r5`…`r9`), each with `minzoom`/`maxzoom` matching its band and
   `maxzoom` set at the band top, cross-faded over ~0.5 zoom because H3 resolutions do not nest.
 - Colour ramps for temperature and snow bands with an explicit legend; cells with low `ci` are

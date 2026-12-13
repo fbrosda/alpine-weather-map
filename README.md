@@ -35,8 +35,10 @@ working conventions for humans and AI agents are in [`AGENTS.md`](AGENTS.md).
 4. **Serve.** Fastify returns Mapbox Vector Tiles built server-side per `(res, z, x, y)`; the
    terrain grid and the current model snapshot live in memory, so no database is on the
    request path.
-5. **Render.** MapLibre GL JS with Svelte 5: DEM, hillshade, terrain, one hex layer per
-   resolution with zoom bands, station markers, cell detail panel and time-series chart.
+5. **Render.** MapLibre GL JS with Svelte 5: hosted OpenFreeMap basemap, Mapterhorn hillshade and
+   terrain, one hex layer per resolution with zoom bands, station markers, cell detail panel and
+   time-series chart. Cartography and the display DEM are fetched from their hosts by the browser;
+   this service hosts only weather (ADR-0015).
 
 ## Repository layout
 
@@ -115,6 +117,8 @@ South Tyrol). There is no hand-drawn region boundary.
 - **Deutscher Wetterdienst (DWD)** — station observations via Bright Sky and the CDC open-data
   archive, licensed CC-BY 4.0; attribution required.
 - **Mapterhorn** — Terrarium DEM tiles, free with attribution (`© Mapterhorn`).
+- **OpenStreetMap via OpenFreeMap** — vector basemap, ODbL data (`© OpenStreetMap contributors`,
+  `© OpenMapTiles`), hosted and key-less; no tiles are archived or redistributed here.
 
 ## License
 

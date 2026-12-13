@@ -131,12 +131,41 @@ Extracts:      https://download.mapterhorn.com/planet.pmtiles        (z0–z12)
 - Extract (precompute only, never served to browsers):
 
 ```bash
-pmtiles extract --bbox=9.9,47.2,13.1,47.75 --dry-run https://download.mapterhorn.com/planet.pmtiles planet.pmtiles
 pmtiles extract --bbox=9.9,47.2,13.1,47.75 https://download.mapterhorn.com/planet.pmtiles planet.pmtiles
 ```
 
+- Measure the extract before committing to a bbox: there is no dry-run flag (verified 2026-12-13),
+  so extract to a temporary file and check its size. `--maxzoom=13` roughly halves the archive for
+  each level dropped; the display source is served by Mapterhorn anyway (ADR-0007).
+
 - German resolution: baseline is Copernicus GLO-30, refined with national lidar where published.
   Confirm the Bavaria tiles' source during M0; LfU Bayern DGM1 is the documented upgrade path.
+
+## OpenFreeMap — basemap
+
+```text
+Styles:  https://tiles.openfreemap.org/styles/positron
+         https://tiles.openfreemap.org/styles/liberty
+         https://tiles.openfreemap.org/styles/bright
+         https://tiles.openfreemap.org/styles/dark
+         https://tiles.openfreemap.org/styles/fiord3D
+Tiles:   referenced by the style; served by OpenFreeMap, no key, no registration
+```
+
+- Data: OpenStreetMap under **ODbL**; schema unmodified OpenMapTiles; tooling MIT. Verified
+  2026-12-13 on the project site and quick-start guide.
+- Terms (verified 2026-12-13): commercial use allowed, no request limits claimed, **no SLA**, no
+  cookies, no user database. Offline downloads are capped at 3 000 tiles / 50 MB per
+  user-initiated download with ≤ 4 parallel requests and a unique User-Agent.
+- Attribution required: `© OpenStreetMap contributors` (link to the ODbL/copyright page) and
+  `© OpenMapTiles`; crediting OpenFreeMap is optional but courteous. The stock styles already
+  register attribution with MapLibre, so it appears unless we suppress it — we must not.
+- Use here: the style URL only, as configuration (`BASEMAP_STYLE_URL`). No tiles archived, no
+  offline download, no prefetch beyond the viewport, browser cache only (ADR-0015).
+- If a custom style is needed, host the style JSON ourselves (a document, not data) and keep using
+  OpenFreeMap tiles, glyphs and sprites.
+- Fallback: VersaTiles public instance — also key-less and free, but **Shortbread** schema, so it
+  needs its own style document. Recorded as the switch target if OpenFreeMap disappears.
 
 ## Measured payload comparison (res-9 tile at z13, ~154 cells)
 

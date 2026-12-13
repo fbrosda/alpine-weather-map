@@ -22,6 +22,7 @@ new ADR and mark the old one `Superseded by ADR-XXXX`.
 | [0012](0012-FEATURE-NAMED-WORKTREES.md) | Name worktrees after individual features, not areas | Accepted | 2026-12-13 |
 | [0013](0013-COVERAGE-FROM-STATION-DATA.md) | Derive coverage from station data; no region polygon | Accepted | 2026-12-13 |
 | [0014](0014-BOOTSTRAP-ON-MAIN-AND-FEATURE-BRANCHES.md) | Bootstrap on main, one branch per observable outcome | Accepted | 2026-12-13 |
+| [0015](0015-HOSTED-OPENFREEMAP-BASEMAP-WITH-HILLSHADE.md) | Hosted OpenFreeMap basemap with Mapterhorn hillshade | Accepted | 2026-12-13 |
 
 ## Template
 

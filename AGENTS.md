@@ -111,6 +111,9 @@ create a nested checkout inside `main/`.
   live calls, in tests.
 - **DWD** data (Bright Sky, CDC) is CC-BY 4.0: attribution required in the UI.
 - **Mapterhorn** requires attribution (`© Mapterhorn`) in the UI and in generated documents.
+- **OpenStreetMap via OpenFreeMap** (ODbL, OpenMapTiles schema): `© OpenStreetMap contributors`
+  and `© OpenMapTiles` must be visible. Do not archive tiles, add an offline-download feature or
+  prefetch beyond the viewport without re-reading OpenFreeMap's terms (ADR-0015).
 - The code is BSD-3-Clause ([ADR-0011](docs/adr/0011-BSD-3-CLAUSE-LICENSE.md)); it does not grant
   rights to upstream data. New runtime dependencies must be permissively licensed; anything else
   needs an ADR first.
