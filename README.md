@@ -1,0 +1,108 @@
+# Alpine Weather Map
+
+Interactive, terrain-aware weather map for the Alps. Live station measurements are projected
+onto a high-resolution DEM using Uber H3 hexagons, so a valley, a slope and a summit a few
+hundred metres apart can carry different values instead of one interpolated blob.
+
+**Status: documentation scaffold.** No code yet. The technical decisions taken so far are
+recorded in [`docs/adr/`](docs/adr/README.md); the design is in [`architecture.md`](architecture.md);
+working conventions for humans and AI agents are in [`agents.md`](agents.md).
+
+## What it does
+
+- **Terrain-aware field, not flat interpolation.** A static H3 grid (resolutions 5–9) stores mean
+  elevation, slope and aspect per cell. Live station values are fitted to a vertical profile and
+  then projected onto that terrain.
+- **Zoom-dependent granularity.** Coarse overview hexagons at low zoom, valley- and slope-scale
+  cells (~200 m edge at res 9) at high zoom.
+- **Transparent cells.** Clicking a hexagon shows the modelled values, the confidence, and the
+  reference stations the value was derived from, including their measured time series.
+- **Honest uncertainty.** Modelled values are labelled as estimates, every cell carries a
+  confidence value, and the model is validated leave-one-out against a nearest-station baseline.
+- **3D relief.** Mapterhorn terrain with hillshading and optional terrain exaggeration; the hex
+  layer drapes onto the terrain mesh.
+
+## How it works
+
+1. **Precompute (once per region).** Mapterhorn Terrarium DEM → mean elevation, slope and aspect
+   per H3 cell (res 5–9) → SQLite, together with the nearest reference stations per cell.
+2. **Ingest (every 10 minutes).** Provider adapters normalise LWD Bayern (10-minute, high alpine)
+   and DWD via Bright Sky (hourly, valley stations) into one observation table.
+3. **Model.** Robust elevation regression plus inverse-distance weighting of the residuals,
+   including inversion detection and a per-cell confidence.
+4. **Serve.** Fastify returns Mapbox Vector Tiles built server-side per `(res, z, x, y)`; the
+   terrain grid and the current model snapshot live in memory, so no database is on the
+   request path.
+5. **Render.** MapLibre GL JS with Svelte 5: DEM, hillshade, terrain, one hex layer per
+   resolution with zoom bands, station markers, cell detail panel and time-series chart.
+
+## Repository layout
+
+This repository uses the bare worktree-container layout (see
+[ADR-0010](docs/adr/0010-bare-worktree-repository-layout.md)): independent worktrees per
+branch, so backend and frontend work never collide.
+
+```text
+alpine-weather-map/          # container: not a checkout itself
+├── .bare/                   # the git repository
+├── .git                     # pointer file: "gitdir: ./.bare"
+└── main/                    # worktree for branch main (tracked files live here)
+```
+
+Adding a worktree for a branch (run from the container root):
+
+```bash
+git worktree add -b feat/backend  backend  main
+git worktree add -b feat/frontend frontend main
+git worktree list
+```
+
+Planned monorepo layout inside any worktree:
+
+```text
+packages/shared/      # shared types, H3 helpers, tile-cell assignment
+apps/backend/         # Fastify API, providers, model, precompute scripts, SQLite
+apps/frontend/        # Svelte 5 + Vite + MapLibre + uPlot
+docs/                 # architecture decision records and reference notes
+```
+
+## Documentation
+
+| Document | Content |
+| --- | --- |
+| [`architecture.md`](architecture.md) | System design, data flow, storage schema, API contract, model, milestones |
+| [`agents.md`](agents.md) | Workflow and rules for AI-assisted development; decision-recording policy |
+| [`docs/setup.md`](docs/setup.md) | Verified toolchain, install commands, dependency list |
+| [`docs/data-sources.md`](docs/data-sources.md) | Probed endpoints, field mappings, licences, caveats |
+| [`docs/adr/`](docs/adr/README.md) | Architecture Decision Records (every decision goes here) |
+
+## Milestones
+
+| # | Scope |
+| --- | --- |
+| M0 | Toolchain, DEM decode spike, provider contract fixtures, payload/DEM benchmarks |
+| M1 | Terrain grid precompute (elevation, slope, aspect, nearest stations, tile index) |
+| M2 | Ingestion, persistence, model v0, tile + cell + station API |
+| M3 | Map: terrain, hex layers, zoom bands, click panel, station chart |
+| M4 | Model v1: inversions, leave-one-out validation, confidence, snowline band |
+| M5 | 24 h rewind, caching, mobile, end-to-end test, attribution page |
+
+## Scope and non-goals
+
+This is a **visualisation and nowcasting aid**, not an official warning product. Values are
+model estimates, not measurements; no avalanche danger ratings are derived from them. The
+initial region is the Bavarian Alps, with an explicit path to Austria, Switzerland and South
+Tyrol through additional provider adapters.
+
+## Data sources and attribution
+
+- **LWD Bayern** (Lawinenwarndienst Bayern) — alpine stations, 10-minute data. Public web data
+  published without warranty; the API used here is undocumented. **Not redistributable** without
+  clarification; see [docs/data-sources.md](docs/data-sources.md).
+- **Deutscher Wetterdienst (DWD)** — station observations via Bright Sky and the CDC open-data
+  archive, licensed CC-BY 4.0; attribution required.
+- **Mapterhorn** — Terrarium DEM tiles, free with attribution (`© Mapterhorn`).
+
+## License
+
+Not decided yet; the code licence must not imply rights to the upstream station data.

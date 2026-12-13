@@ -1,0 +1,27 @@
+# Generated and runtime data — never commit
+*.db
+*.db-wal
+*.db-shm
+*.pmtiles
+*.mbtiles
+apps/backend/data/
+apps/backend/public/tiles/
+backups/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Node / build output
+node_modules/
+dist/
+.svelte-kit/
+*.tsbuildinfo
+coverage/
+
+# Test and tooling artefacts
+.playwright/
+test-results/
+playwright-report/
+.DS_Store
