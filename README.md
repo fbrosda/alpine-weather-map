@@ -49,12 +49,13 @@ alpine-weather-map/          # container: not a checkout itself
 └── main/                    # worktree for branch main (tracked files live here)
 ```
 
-Adding a worktree for a branch (run from the container root):
+**One worktree per feature**, not per app area: named after the feature, created when work starts
+and removed once merged (ADR-0012). Run from the container root:
 
 ```bash
-git worktree add -b feat/backend  backend  main
-git worktree add -b feat/frontend frontend main
+git worktree add -b feat/terrain-precompute feat-terrain-precompute main
 git worktree list
+git worktree remove feat-terrain-precompute
 ```
 
 Planned monorepo layout inside any worktree:

@@ -19,6 +19,7 @@ new ADR and mark the old one `Superseded by ADR-XXXX`.
 | [0009](0009-UNCERTAINTY-AND-SNOW-DEPTH-HONESTY.md) | Surface uncertainty; snow as a snowline band, not a per-cell field | Accepted | 2026-12-13 |
 | [0010](0010-BARE-WORKTREE-REPOSITORY-LAYOUT.md) | Bare worktree container with one worktree per branch | Accepted | 2026-12-13 |
 | [0011](0011-BSD-3-CLAUSE-LICENSE.md) | Licence the code under BSD-3-Clause | Accepted | 2026-12-13 |
+| [0012](0012-FEATURE-NAMED-WORKTREES.md) | Name worktrees after individual features, not areas | Accepted | 2026-12-13 |
 
 ## Template
 

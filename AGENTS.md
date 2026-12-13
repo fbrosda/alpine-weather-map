@@ -33,27 +33,29 @@ A commit that changes behaviour without an ADR when one is required is incomplet
 
 ## 2. Repository layout
 
-The repository uses the bare worktree-container layout (ADR-0010). The directory you clone into
-is **not** a checkout:
+The repository uses the bare worktree-container layout (ADR-0010, naming per ADR-0012). The
+directory you clone into is **not** a checkout:
 
 ```text
-alpine-weather-map/      # container
-├── .bare/               # git repository
-├── .git                 # pointer file ("gitdir: ./.bare")
-├── main/                # worktree for branch main — all tracked files live here
-├── backend/             # optional worktree for feature work
-└── frontend/            # optional worktree for feature work
+alpine-weather-map/            # container
+├── .bare/                     # git repository
+├── .git                       # pointer file ("gitdir: ./.bare")
+├── main/                      # worktree for branch main — the only permanent one
+├── feat-terrain-precompute/   # worktree while that feature is in progress
+└── fix-idw-weighting/         # worktree while that fix is in progress
 ```
 
-Work from the container root for git operations, or from inside the relevant worktree:
+**One worktree per feature**, named after the feature (`branch` with `/` → `-`), created on demand
+and removed when the feature is merged. Nothing is created speculatively.
 
 ```bash
-git worktree add -b feat/backend  backend  main    # create
-git worktree list                                   # inspect
-git worktree remove backend                         # cleanup (only when clean)
+git worktree add -b feat/terrain-precompute feat-terrain-precompute main   # start
+git worktree list                                                          # inspect
+git worktree remove feat-terrain-precompute                                # finish (clean only)
 ```
 
-Never work on two branches in one worktree, and never create a nested checkout inside `main/`.
+Never work on two branches in one worktree, never reuse a worktree for a second feature, and never
+create a nested checkout inside `main/`.
 
 ## 3. Branches and commits
 

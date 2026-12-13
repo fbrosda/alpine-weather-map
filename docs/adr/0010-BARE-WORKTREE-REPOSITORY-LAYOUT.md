@@ -1,6 +1,6 @@
 # 0010. Bare worktree container with one worktree per branch
 
-- Status: Accepted
+- Status: Accepted (worktree naming amended by [ADR-0012](0012-FEATURE-NAMED-WORKTREES.md))
 - Date: 2026-12-13
 
 ## Context
