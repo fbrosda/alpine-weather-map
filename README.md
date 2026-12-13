@@ -81,14 +81,23 @@ docs/                 # architecture decision records and reference notes
 
 ## Milestones
 
-| # | Scope |
-| --- | --- |
-| M0 | Toolchain, DEM decode spike, provider contract fixtures, payload/DEM benchmarks |
-| M1 | Terrain grid precompute (elevation, slope, aspect, nearest stations, tile index) |
-| M2 | Ingestion, persistence, model v0, tile + cell + station API |
-| M3 | Map: terrain, hex layers, zoom bands, click panel, station chart |
-| M4 | Model v1: inversions, leave-one-out validation, confidence, snowline band |
-| M5 | 24 h rewind, caching, mobile, end-to-end test, attribution page |
+`main` first receives the bootstrap skeleton — workspace, shared contracts, `tileCells`, the Fastify
+route registry and an empty Vite/Svelte dev server — and then stays frozen until a feature merges.
+Everything with runtime behaviour is developed on a short-lived feature branch
+([ADR-0014](docs/adr/0014-BOOTSTRAP-ON-MAIN-AND-FEATURE-BRANCHES.md)).
+
+| # | Scope | Branches |
+| --- | --- | --- |
+| M0 | Toolchain, DEM decode spike, provider contract fixtures, payload/DEM benchmarks | `spike/dem-decode` |
+| M1 | Terrain grid precompute (elevation, slope, aspect, nearest stations, tile index) | `feat/terrain-precompute` |
+| M2 | Ingestion, persistence, model v0, tile + cell + station API | `feat/lwd-provider`, `feat/dwd-provider`, `feat/tile-serving`, then `feat/ingest-loop` |
+| M3 | Map: terrain, hex layers, zoom bands, click panel, station chart | `feat/map-shell`, then `feat/weather-layers`, `feat/cell-detail` |
+| M4 | Model v1: inversions, leave-one-out validation, confidence, snowline band | `feat/model-lapse-idw`, then `feat/snowline-band` |
+| M5 | 24 h rewind, caching, mobile, end-to-end test, attribution page | `feat/time-rewind`, `feat/deploy-service`, `feat/e2e-smoke` |
+
+Six wave-1 branches (`feat/terrain-precompute`, both provider adapters, `feat/model-lapse-idw`,
+`feat/tile-serving`, `feat/map-shell`) can run in parallel because they consume only the contract
+types. Wave-2 branches start when their two inputs are merged, not before.
 
 ## Scope and non-goals
 

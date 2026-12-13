@@ -61,14 +61,18 @@ create a nested checkout inside `main/`.
 
 - `main` = integration branch, always in a documented, consistent state. No direct commits for
   ongoing work; short-lived branches merged into `main`.
+- `main` receives the bootstrap skeleton only — workspace, shared contracts, `tileCells`, the route
+  registry, an empty dev server — and then stays frozen until a feature merges. Anything with
+  runtime behaviour, a provider, a route or a view is a branch (ADR-0014).
 - Branch names: `feat/<area>-<short-name>`, `fix/<short-name>`, `docs/<short-name>`,
   `spike/<short-name>`. `<area>` is one of `terrain`, `ingest`, `model`, `api`, `map`, `docs`.
 - Commits are conventional and scoped: `feat(terrain): sample hex mean elevation from DEM`,
   `docs(adr): record SQLite over DuckDB`. Explain *why* in the body when it is not obvious.
 - Commits are authored as `OpenCode Agent <agent@opencode.local>`, intentionally distinct from
   the user's identity.
-- `git push` requires explicit confirmation (guardrail), and there is no remote configured yet.
-  Do not add one, and do not push, without being asked.
+- `git push` requires explicit confirmation (guardrail). `origin` is
+  `github.com/fbrosda/alpine-weather-map`; pushing when asked is fine, pushing without being asked
+  is not.
 - Never commit secrets, database files, DEM extracts or exported provider payloads.
 
 ## 4. Environment
