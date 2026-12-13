@@ -1,0 +1,16 @@
+{
+  "name": "@alpine/backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fastify API, providers, model and precompute",
+  "license": "BSD-3-Clause",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@alpine/shared": "workspace:*"
+  }
+}

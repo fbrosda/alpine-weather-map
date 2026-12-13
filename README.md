@@ -4,9 +4,25 @@ Interactive, terrain-aware weather map for the Alps. Live station measurements a
 onto a high-resolution DEM using Uber H3 hexagons, so a valley, a slope and a summit a few
 hundred metres apart can carry different values instead of one interpolated blob.
 
-**Status: documentation scaffold.** No code yet. The technical decisions taken so far are
+**Status: bootstrap skeleton.** The workspace, shared contracts, `tileCells`, a Fastify `/healthz`
+and an empty Vite/Svelte dev server are on `main`; product behaviour starts on feature branches
+([ADR-0014](docs/adr/0014-BOOTSTRAP-ON-MAIN-AND-FEATURE-BRANCHES.md)). The technical decisions are
 recorded in [`docs/adr/`](docs/adr/README.md); the design is in [`ARCHITECTURE.md`](ARCHITECTURE.md);
 working conventions for humans and AI agents are in [`AGENTS.md`](AGENTS.md).
+
+## Getting started
+
+Requires Node 26 and pnpm 12 — see [`docs/SETUP.md`](docs/SETUP.md).
+
+```bash
+pnpm install
+pnpm check          # lint, format check, type check, unit tests
+pnpm dev:api        # Fastify on http://127.0.0.1:3000, GET /healthz
+pnpm dev:map        # Vite on http://127.0.0.1:5173 (proxies /api and /healthz)
+```
+
+Both servers bind `127.0.0.1` only; publishing them is a user-side step (Tailscale Serve or an SSH
+tunnel).
 
 ## What it does
 

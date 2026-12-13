@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+pnpm-lock.yaml
+apps/backend/data/
+*.db
+*.db-wal
+*.db-shm
+*.pmtiles
+test-results/
+playwright-report/
+
+# Documentation is hand-wrapped prose, reviewed by reading; Prettier formats code.
+*.md

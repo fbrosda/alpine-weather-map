@@ -101,7 +101,8 @@ create a nested checkout inside `main/`.
   modules. A failing provider degrades the snapshot, it does not crash the process.
 - Prefer small pure functions for anything numerical (sampling, regression, IDW) so they are
   testable without I/O.
-- Formatting: Prettier defaults. No linter until it earns its place; `tsc --noEmit` must pass.
+- Formatting and linting: Prettier defaults (`pnpm format`, `pnpm format:check`) and ESLint with the
+  root flat config (`pnpm lint`). `tsc --noEmit` must pass; the linter is not type-aware (ADR-0017).
 
 ## 6. Data and licence rules
 
@@ -146,7 +147,7 @@ create a nested checkout inside `main/`.
 
 ## 9. Definition of done
 
-- `tsc --noEmit` clean in every touched workspace.
+- `tsc --noEmit` clean in every touched workspace; `pnpm lint` and `pnpm format:check` clean.
 - Unit tests for new numerical or parsing code (vitest); contract tests use fixtures, never live
   APIs.
 - `bash -n` for any shell script.

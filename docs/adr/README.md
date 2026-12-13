@@ -23,6 +23,9 @@ new ADR and mark the old one `Superseded by ADR-XXXX`.
 | [0013](0013-COVERAGE-FROM-STATION-DATA.md) | Derive coverage from station data; no region polygon | Accepted | 2026-12-13 |
 | [0014](0014-BOOTSTRAP-ON-MAIN-AND-FEATURE-BRANCHES.md) | Bootstrap on main, one branch per observable outcome | Accepted | 2026-12-13 |
 | [0015](0015-HOSTED-OPENFREEMAP-BASEMAP-WITH-HILLSHADE.md) | Hosted OpenFreeMap basemap with Mapterhorn hillshade | Accepted | 2026-12-13 |
+| [0016](0016-TYPESCRIPT-SOURCE-WORKSPACES.md) | TypeScript source workspaces, no build step in development | Accepted | 2026-12-13 |
+| [0017](0017-ESLINT-AND-PRETTIER.md) | ESLint and Prettier for linting and formatting | Accepted | 2026-12-13 |
+| [0018](0018-VITEST-FOR-UNIT-TESTS.md) | Vitest for unit tests | Accepted | 2026-12-13 |
 
 ## Template
 

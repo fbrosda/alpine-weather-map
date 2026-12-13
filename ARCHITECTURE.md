@@ -1,8 +1,8 @@
 # Architecture
 
-Status: design accepted, no implementation yet. Every decision referenced here is recorded in
-[`docs/adr/`](docs/adr/README.md); this document describes the resulting system and is updated
-when ADRs change it.
+Status: design accepted; bootstrap skeleton in place, no product behaviour yet. Every decision
+referenced here is recorded in [`docs/adr/`](docs/adr/README.md); this document describes the
+resulting system and is updated when ADRs change it.
 
 ## 1. Goals and non-goals
 

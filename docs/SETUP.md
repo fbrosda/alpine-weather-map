@@ -50,21 +50,40 @@ mv pmtiles ~/.local/bin/ && rm go-pmtiles_1.31.2_Linux_x86_64.tar.gz
 
 ## npm dependencies
 
+Accepted set; the bootstrap (ADR-0014) installs only the part needed for the skeleton — the
+rest lands with the branch that needs it.
+
 | Workspace | Runtime | Dev |
 | --- | --- | --- |
-| root | — | `typescript` |
-| `packages/shared` | `h3-js`, `zod` | — |
+| root | — | `typescript` (5.x), `prettier`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-config-prettier`, `eslint-plugin-svelte`, `svelte-eslint-parser`, `globals`, `svelte` (peer of the Svelte plugin) |
+| `packages/shared` | `h3-js`, `zod` | `vitest` |
 | `apps/backend` | `fastify`, `@fastify/compress`, `@fastify/static`, `h3-js`, `geojson-vt`, `vt-pbf`, `pmtiles`, `@jsquash/webp`, `p-limit`, `zod` | `tsx`, `vitest`, `@types/node`, `@types/geojson-vt`, `@types/vt-pbf` |
 | `apps/frontend` | `svelte`, `maplibre-gl`, `uplot` | `vite`, `@sveltejs/vite-plugin-svelte`, `svelte-check`, `@playwright/test` |
 
 ```bash
-pnpm add -w -D typescript
-pnpm --filter @alpine/shared add h3-js zod
-pnpm --filter @alpine/backend add fastify @fastify/compress @fastify/static h3-js geojson-vt vt-pbf pmtiles @jsquash/webp p-limit zod
-pnpm --filter @alpine/backend add -D tsx vitest @types/node @types/geojson-vt @types/vt-pbf
-pnpm --filter @alpine/frontend add svelte maplibre-gl uplot
-pnpm --filter @alpine/frontend add -D vite @sveltejs/vite-plugin-svelte svelte-check @playwright/test
+pnpm add -w -D typescript@5 prettier eslint @eslint/js typescript-eslint \
+  eslint-config-prettier eslint-plugin-svelte svelte-eslint-parser globals svelte
+pnpm --filter @alpine/shared add h3-js
+pnpm --filter @alpine/shared add -D vitest
+pnpm --filter @alpine/backend add fastify
+pnpm --filter @alpine/backend add -D tsx vitest @types/node
+pnpm --filter @alpine/frontend add svelte
+pnpm --filter @alpine/frontend add -D vite @sveltejs/vite-plugin-svelte svelte-check
 ```
+
+`typescript` is pinned to the 5.x line: `typescript-eslint`, `svelte-check` and parts of the Vite
+toolchain still reject the 7.x native compiler (ADR-0016). Re-check with `pnpm peers check` before
+bumping it.
+
+## Quality gate
+
+```bash
+pnpm check     # lint + format:check + typecheck + test
+```
+
+`pnpm lint` is ESLint with the root flat config; `pnpm format` / `pnpm format:check` are Prettier
+with defaults; `pnpm typecheck` is `tsc --noEmit` in every workspace; `pnpm test` is `vitest run`
+in every workspace (ADR-0017, ADR-0018).
 
 Notes:
 
