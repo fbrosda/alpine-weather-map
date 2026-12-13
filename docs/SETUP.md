@@ -1,36 +1,52 @@
 # Setup
 
-Verified on 2026-12-13 on the target host (Arch Linux, unprivileged user, 2 cores). Nothing here
-is installed yet; this is the accepted dependency set (ADR-0005, ADR-0006, ADR-0007).
+Verified on 2026-12-13 on the target host (Arch Linux, unprivileged user, 2 cores). The system
+packages are **installed**; the `pmtiles` CLI and the npm dependencies are not yet — they belong to
+M0/M1 (ADR-0014). Accepted dependency set: ADR-0005, ADR-0006, ADR-0007.
 
-## System packages (needs sudo — user action)
+## System packages (installed — changing them needs sudo)
+
+| Package | Installed | Why |
+| --- | --- | --- |
+| `nodejs` | 26.15.0 (`extra`) | Node 26 LTS; provides `node:sqlite` |
+| `pnpm` | 12.28.0 (`extra`) | workspace manager, lockfile pinning |
+| `unzip` | 6.00 (`extra`) | DWD CDC archives |
+| `sqlite` | 3.54.1 (`core`) | CLI for inspecting the database (the library is in Node) |
+
+Reproducing this on a fresh Arch install:
 
 ```bash
 sudo pacman -S --needed nodejs pnpm unzip
 ```
 
-| Package | Version available | Why |
-| --- | --- | --- |
-| `nodejs` | 26.13.1-2 (`extra`) | Node 26 LTS; provides `node:sqlite` and npm |
-| `pnpm` | 12.23.0-1 (`extra`) | workspace manager, lockfile pinning |
-| `unzip` | 6.0-23 (`extra`) | DWD CDC archives |
-| `sqlite` | 3.54.1-1 — **already installed** | CLI for inspecting the database (the library is in Node) |
+Arch ships `npm` as a **separate package**, so `command -v npm` finding nothing is expected and not
+a broken install. `pnpm` is the package manager here; add `npm` only if a tool insists on shelling
+out to it.
 
 Node 26 is Active LTS (EOL 2029-04-30). `node:sqlite` is stability 1.2 (release candidate) in this
 line: usable without flags, but keep all database access behind one module so a swap to
 `better-sqlite3` stays a contained change (ADR-0005).
 
-## `pmtiles` CLI (no root, precompute only)
+## Host limits
 
-Used to cut the regional extract once per DEM version.
+951 MB RAM total, 512 MB swap, 2 cores, 193 GB free disk. Build and test **serially**: two
+concurrent `tsc` runs, or Vite next to a build, will thrash or get OOM-killed. The DEM precompute
+must not run alongside a compile. If builds are killed, raise the swap file to 2 GB (it is the
+`/swap/swapfile` entry already in `/etc/fstab`); that is the only cheap headroom available.
+
+## `pmtiles` CLI (no root, precompute only — not installed yet)
+
+Used to cut the DEM extract once per DEM version.
 
 ```bash
 mkdir -p ~/.local/bin && cd /tmp
-curl -fLO https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz
+curl -fSLO https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz
 tar -xzf go-pmtiles_1.31.2_Linux_x86_64.tar.gz
-mv pmtiles ~/.local/bin/
-pmtiles --help
+mv pmtiles ~/.local/bin/ && rm go-pmtiles_1.31.2_Linux_x86_64.tar.gz
+~/.local/bin/pmtiles version
 ```
+
+`~/.local/bin` must be on `PATH` (it is checked by the post-install block below).
 
 ## npm dependencies
 
@@ -62,11 +78,16 @@ Notes:
 ## Post-install check
 
 ```bash
-node -v            # >= 26.13
-pnpm -v
-node -e "const {DatabaseSync}=require('node:sqlite');const d=new DatabaseSync(':memory:');d.exec('create table t(a)');console.log('sqlite ok')"
-pmtiles --help >/dev/null && echo "pmtiles ok"
+node -v             # v26.15.0 — verified 2026-12-13
+pnpm -v             # 12.28.0 — verified
+unzip -v | head -1  # UnZip 6.00 — verified
+
+node -e "const {DatabaseSync}=require('node:sqlite');const d=new DatabaseSync(':memory:');d.exec('create table t(a)');console.log('node:sqlite ok')"
+pmtiles version     # only after the CLI install above
 ```
+
+The last two are **not yet verified**: they are the first checks of M0. Node 26 is the floor —
+`node:sqlite` needs no flag from 26.0 onwards, and no experiment flag at any version here.
 
 ## Runtime layout (planned)
 
