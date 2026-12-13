@@ -1,6 +1,6 @@
 # 0002. Two-layer model: static H3 terrain grid + dynamic nowcast
 
-- Status: Accepted
+- Status: Accepted (coverage amended by [ADR-0013](0013-COVERAGE-FROM-STATION-DATA.md))
 - Date: 2026-12-13
 
 ## Context

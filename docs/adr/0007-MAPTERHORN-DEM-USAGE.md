@@ -1,6 +1,6 @@
 # 0007. Mapterhorn DEM: local extract for precompute, capped raster for display, WASM decode
 
-- Status: Accepted
+- Status: Accepted (extent amended by [ADR-0013](0013-COVERAGE-FROM-STATION-DATA.md))
 - Date: 2026-12-13
 
 ## Context

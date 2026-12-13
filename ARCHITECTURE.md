@@ -52,16 +52,18 @@ when ADRs change it.
 
 ## 3. Domain model: two layers
 
-**Layer 1 — static terrain.** H3 cells within the region polygon, precomputed once per DEM
-version: mean elevation, slope, aspect, region, plus the nearest reference stations and their
-distance/elevation difference. Immutable between precomputes; loaded into memory at boot.
+**Layer 1 — static terrain.** H3 cells covered by the active station network — the union of station
+influence disks, no geometric region (ADR-0013) — precomputed per DEM version: mean elevation,
+slope, aspect, plus the nearest reference stations and their distance/elevation difference.
+Deterministic given the station registry, the influence radius and the DEM version; loaded into
+memory at boot and extended incrementally when sources are added.
 
 **Layer 2 — dynamic weather.** Observations per station, a model snapshot recomputed every
 10 minutes (lapse-rate fit, residuals, snowline), and per-cell values derived from the snapshot
 on demand. Nothing dynamic is persisted as cell values; only observations and model metadata are.
 
-This split is why the system stays small: the expensive part (127k cells × DEM sampling) runs
-once, and the 10-minute cycle is a fit over ~140 stations.
+This split is why the system stays small: the expensive part (on the order of 200k cells × DEM
+sampling) runs once per source or DEM change, and the 10-minute cycle is a fit over ~140 stations.
 
 ## 4. Data sources
 
@@ -78,24 +80,31 @@ extension (ADR-0004).
 
 ## 5. Static precompute
 
-Input: region polygon (Bavarian Alps), Mapterhorn extract for the bounding box, station registry.
+Input: the active station registry, the influence radius `R`, and Mapterhorn DEM tiles. **No region
+polygon**: coverage is derived from the stations (ADR-0013).
 
-1. `pmtiles extract --bbox=…` produces a local archive; only needed by this pipeline, never
-   served to browsers (ADR-0007).
-2. Decode Terrarium WebP tiles to elevation (`R·256 + G + B/256 − 32768`) with a WASM decoder,
-   tile by tile, sampled into per-cell buckets (no full mosaic in memory).
-3. Enumerate cells per resolution within the polygon (`h3-js`), skipping cells outside it.
-4. Per cell: mean elevation from DEM pixels inside the hexagon; slope and aspect from a plane fit
-   on the surrounding ~30 m neighbourhood; centroid coordinates.
-5. Rank the nearest reference stations per cell (top-k with horizontal distance and elevation
-   difference), biased to keep both high and low stations.
-6. Build the tile index: cells assigned to a tile by **centroid**, stored in `tiles(res, z, x, y, h3)`.
+1. **Coverage envelope.** bbox = bounding box of active stations, expanded by `R`. Enumerate cells
+   per resolution inside the bbox with `h3-js` and keep those whose centroid is within `R` of at
+   least one active station. This is the covered cell set; it grows and shrinks with the sources.
+2. **DEM extract.** `pmtiles extract --bbox=…` over the envelope bbox; only needed by this
+   pipeline, never served to browsers (ADR-0007).
+3. **Terrain sampling, incremental.** For every covered cell that has no terrain row yet: mean
+   elevation from the DEM pixels inside the hexagon, slope and aspect from a plane fit on the
+   surrounding ~30 m neighbourhood, centroid coordinates. Decode Terrarium WebP tile by tile into
+   per-cell buckets (no full mosaic in memory); existing rows are reused as-is.
+4. **Station ranking.** Top-k nearest stations per cell (horizontal distance and elevation
+   difference), biased to keep both high and low stations. The same distance feeds coverage and
+   confidence.
+5. **Tile index.** Cells assigned to a tile by **centroid**, stored in `tiles(res, z, x, y, h3)`.
    Centroid assignment means each hexagon exists in exactly one tile and needs no clipping or
    duplication at tile edges.
 
-Output: one SQLite file, a few MB, reproducible from a DEM version + region polygon.
+Output: one SQLite file, a few MB, reproducible from station registry + radius + DEM version. A new
+source means "run again", not "redraw a boundary"; only new cells are sampled.
 
-Expected scale: ~127k cells at r9, ~18k at r8, ~2.6k at r7 for ~13,300 km² before clipping.
+Expected scale: the current network (~140 stations, `R` = 25 km) covers roughly 1.5× the former
+Bavarian-Alps polygon, on the order of 200k cells at r9 (~29k at r8, ~4k at r7). Measure in M1 and
+watch it as providers are added.
 
 ## 6. Runtime pipeline
 
@@ -120,7 +129,7 @@ residual IDW in a 3-D metric with an elevation penalty, freshness weighting, inv
 | `GET /api/cells/:h3` | Full cell detail: values, confidence, contributing stations |
 | `GET /api/stations` | Registry + latest values + per-station freshness |
 | `GET /api/stations/:id/series?from=&to=` | Measurement series for the detail chart |
-| `GET /api/meta` | Epoch, model params, validation summary, data attribution, coverage |
+| `GET /api/meta` | Epoch, model params, validation summary, data attribution, coverage (radius, bbox, station/provider counts, cell counts) |
 | `GET /healthz` | Liveness plus per-provider freshness |
 
 Properties per feature: `t`, `ts` (surface temp), `h` (elevation), `sl`, `as`, `sd` (experimental),
@@ -172,11 +181,15 @@ SQLite via `node:sqlite` (built into Node 26, no driver dependency):
 ```text
 stations(id, provider, external_id, name, lat, lon, elevation_m, role, active, UNIQUE(provider, external_id))
 obs(station_id, ts, t_c, hs_cm, wind_dir, wind_kmh, quality, PK(station_id, ts)) WITHOUT ROWID
-terrain(h3, res, lon, lat, elev_m, slope_deg, aspect_deg, region, PK(h3))
+terrain(h3, res, lon, lat, elev_m, slope_deg, aspect_deg, dem_version, PK(h3))
 terrain_stations(h3, station_id, dist_m, dz_m, rank, PK(h3, rank))
 tiles(res, z, x, y, h3, PK(res, z, x, y, h3))
+coverage(epoch, radius_m, bbox, provider_ids, station_count, cell_count_json, created_at, PK(epoch))
 model_runs(epoch, created_at, params_json, eval_json, PK(epoch))
 ```
+
+`stations.region_name` is display metadata from the provider only; it does not define coverage.
+Terrain rows are keyed by `h3`, so builds are incremental and mergeable across regions.
 
 `journal_mode=WAL`, `synchronous=NORMAL`, bulk loads in one transaction. Migrations are numbered
 SQL files tracked with `PRAGMA user_version`. Backups with `VACUUM INTO`. Retention: raw 10-minute
@@ -195,8 +208,9 @@ observations 30 days, hourly rollups kept.
 
 - **PostGIS** replaces SQLite only if a documented trigger fires (concurrent writers,
   per-request spatial aggregation, on-demand tiles at arbitrary resolution). See ADR-0005.
-- **Additional networks** (GeoSphere, SLF, South Tyrol) are provider adapters plus a station
-  registry entry; cells already store top-k stations from the registry.
+- **Additional networks** (GeoSphere, SLF, South Tyrol) are a provider adapter plus station
+  registry rows; the coverage envelope grows automatically and the precompute samples only the new
+  cells (ADR-0013).
 - **Higher-detail terrain** (LfU Bayern DGM1, 1 m) is a DEM-version bump in the precompute; the
   schema does not change.
 - **Time slider** reads `obs` history; already covered by the archive and the epoch field.
@@ -209,9 +223,11 @@ README table.
 
 ## 14. Open questions
 
-- Region polygon source (hand-drawn vs derived from LWD warning regions / natural-region data).
+- Influence radius `R`: initial 25 km is a starting value, not a validated one. Needs a
+  distance-vs-error analysis from leave-one-out and a decision on whether it varies by parameter
+  (temperature vs snow) or by region.
 - Whether the LWD endpoint may be used publicly at all; determines if LWD can ship in a
   deployed instance or only DWD.
-- Snow line definition threshold (e.g. modelled depth crossing 5 cm) and its regionalisation.
+- Snow line definition threshold (e.g. modelled depth crossing 5 cm) and how it is regionalised.
 - Display DEM: keep Mapterhorn (~182 KB/tile) or add a lighter terrarium PNG source for
   bandwidth-constrained clients.

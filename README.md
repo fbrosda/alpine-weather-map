@@ -24,8 +24,10 @@ working conventions for humans and AI agents are in [`AGENTS.md`](AGENTS.md).
 
 ## How it works
 
-1. **Precompute (once per region).** Mapterhorn Terrarium DEM → mean elevation, slope and aspect
-   per H3 cell (res 5–9) → SQLite, together with the nearest reference stations per cell.
+1. **Precompute (per source or DEM change, incremental).** Mapterhorn Terrarium DEM → mean
+   elevation, slope and aspect per H3 cell (res 5–9) → SQLite, together with the nearest reference
+   stations per cell. Coverage is the union of station influence disks, so it grows when sources
+   are added — there is no region boundary to maintain.
 2. **Ingest (every 10 minutes).** Provider adapters normalise LWD Bayern (10-minute, high alpine)
    and DWD via Bright Sky (hourly, valley stations) into one observation table.
 3. **Model.** Robust elevation regression plus inverse-distance weighting of the residuals,
@@ -91,9 +93,10 @@ docs/                 # architecture decision records and reference notes
 ## Scope and non-goals
 
 This is a **visualisation and nowcasting aid**, not an official warning product. Values are
-model estimates, not measurements; no avalanche danger ratings are derived from them. The
-initial region is the Bavarian Alps, with an explicit path to Austria, Switzerland and South
-Tyrol through additional provider adapters.
+model estimates, not measurements; no avalanche danger ratings are derived from them. Coverage is
+data-driven: the map shows hexagons wherever an active station is within influence distance, so it
+starts in the Bavarian Alps with LWD and DWD and grows as providers are added (Austria, Switzerland,
+South Tyrol). There is no hand-drawn region boundary.
 
 ## Data sources and attribution
 

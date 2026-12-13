@@ -1,6 +1,6 @@
 # 0008. H3 resolutions 5–9 with zoom bands and centroid tile assignment
 
-- Status: Accepted
+- Status: Accepted (coverage amended by [ADR-0013](0013-COVERAGE-FROM-STATION-DATA.md))
 - Date: 2026-12-13
 
 ## Context
