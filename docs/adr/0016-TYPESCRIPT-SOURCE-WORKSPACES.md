@@ -35,6 +35,10 @@ that type-checks as if it were current is the classic monorepo failure.
   (`vitePreprocess`), and `svelte-check` type-checks the components.
 - **Production packaging is deferred** to `feat/deploy-service` (M5), which records the build step
   in its own ADR. Nothing in the repository emits JavaScript today.
+- **One dependency may run an install script.** pnpm 12 blocks lifecycle scripts by default;
+  `pnpm-workspace.yaml` allow-lists `esbuild` only (`allowBuilds`), because it links its platform
+  binary. Every other dependency must work without a postinstall; a new exception is a
+  supply-chain decision made in a commit, not a silent `--allow-build`.
 - **TypeScript is pinned to the 5.x line.** 7.x is the native compiler, but `typescript-eslint`,
   `svelte-check` and parts of the Vite toolchain still declare support for `<6.1.0`; installing 7
   breaks the lint toolchain (ADR-0017) and the Svelte type check. Revisit when the peers support

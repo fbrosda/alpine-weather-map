@@ -1,3 +1,8 @@
 packages:
   - apps/*
   - packages/*
+
+# The only dependency allowed to run an install script: esbuild links its
+# platform binary. Everything else must work without one (ADR-0016).
+allowBuilds:
+  esbuild: true

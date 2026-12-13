@@ -1,8 +1,9 @@
 # Setup
 
 Verified on 2026-12-13 on the target host (Arch Linux, unprivileged user, 2 cores). The system
-packages are **installed**; the `pmtiles` CLI and the npm dependencies are not yet — they belong to
-M0/M1 (ADR-0014). Accepted dependency set: ADR-0005, ADR-0006, ADR-0007.
+packages are **installed**; the npm dependencies for the bootstrap skeleton (ADR-0014) are installed,
+the `pmtiles` CLI is not yet — it belongs to M1. Accepted dependency set: ADR-0005, ADR-0006,
+ADR-0007.
 
 ## System packages (installed — changing them needs sudo)
 
@@ -74,6 +75,23 @@ pnpm --filter @alpine/frontend add -D vite @sveltejs/vite-plugin-svelte svelte-c
 `typescript` is pinned to the 5.x line: `typescript-eslint`, `svelte-check` and parts of the Vite
 toolchain still reject the 7.x native compiler (ADR-0016). Re-check with `pnpm peers check` before
 bumping it.
+
+### Install scripts
+
+pnpm 12 blocks dependency lifecycle scripts by default. The only allow-listed one is `esbuild`,
+which links its platform binary; it is declared in `pnpm-workspace.yaml` as
+`allowBuilds: { esbuild: true }` (ADR-0016). A new dependency that wants a postinstall is a
+supply-chain decision: add it there deliberately and say why in the commit or ADR.
+
+## Running the bootstrap
+
+```bash
+pnpm dev:api   # Fastify on 127.0.0.1:3000, GET /healthz
+pnpm dev:map   # Vite on 127.0.0.1:5173, proxies /api and /healthz to the API
+```
+
+Both bind loopback only; the API refuses `HOST=0.0.0.0` (ADR-0014). `PORT`, `HOST`,
+`APP_VERSION` and `LOG_LEVEL` are the only environment variables it reads so far.
 
 ## Quality gate
 
