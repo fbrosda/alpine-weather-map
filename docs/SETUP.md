@@ -93,6 +93,10 @@ pnpm dev:map   # Vite on 127.0.0.1:5173, proxies /api and /healthz to the API
 Both bind loopback only; the API refuses `HOST=0.0.0.0` (ADR-0014). `PORT`, `HOST`,
 `APP_VERSION` and `LOG_LEVEL` are the only environment variables it reads so far.
 
+Published through Tailscale Serve, the dev server receives the tailnet host name in the forwarded
+request, so `vite.config.ts` allows `.ts.net` hosts; without that Vite answers `403 Blocked
+request`. The API has no such check — it only ever binds loopback.
+
 ## Quality gate
 
 ```bash

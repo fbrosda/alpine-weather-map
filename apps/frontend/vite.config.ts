@@ -12,6 +12,9 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 5173,
     strictPort: true,
+    // Published through Tailscale Serve (README), which forwards the tailnet
+    // host name; Vite rejects unknown hosts with 403 without this.
+    allowedHosts: [".ts.net"],
     proxy: {
       "/api": "http://127.0.0.1:3000",
       "/healthz": "http://127.0.0.1:3000",
