@@ -45,6 +45,6 @@ Phase 1 ingests **both** sources through one provider interface:
 - The station registry needs a `role` (alpine/valley) so the model can treat mixed regimes.
 - Two failure domains; a dead provider degrades the snapshot instead of failing the cycle.
 - Attribution for DWD and handling rules for LWD must be visible in the UI and in
-  `docs/data-sources.md`.
+  `docs/DATA-SOURCES.md`.
 - The elevation range 500–2960 m makes inversion detection feasible and must be validated
   leave-one-out (ADR-0009).

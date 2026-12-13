@@ -72,7 +72,7 @@ once, and the 10-minute cycle is a fit over ~140 stations.
 | DWD CDC daily | snow depth, daily aggregates | daily | ~150 Bavarian stations | CC-BY 4.0 |
 | Mapterhorn | Terrarium elevation, 512 px tiles | static, versioned | global 30 m, lidar where available | free with attribution |
 
-Exact endpoints, field mappings and caveats: [`docs/data-sources.md`](docs/data-sources.md).
+Exact endpoints, field mappings and caveats: [`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md).
 The absence of valley stations in LWD alone is why DWD is a Phase 1 requirement, not an
 extension (ADR-0004).
 
@@ -204,7 +204,7 @@ observations 30 days, hourly rollups kept.
 ## 13. Milestones
 
 M0 toolchain + spikes → M1 terrain grid → M2 ingest/model/API → M3 map → M4 model v1 +
-validation → M5 polish. Details and acceptance criteria in [`agents.md`](agents.md) and the
+validation → M5 polish. Details and acceptance criteria in [`AGENTS.md`](AGENTS.md) and the
 README table.
 
 ## 14. Open questions

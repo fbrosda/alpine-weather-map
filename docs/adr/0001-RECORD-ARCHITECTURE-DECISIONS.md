@@ -16,7 +16,7 @@ Every non-trivial decision is written as an ADR in `docs/adr/` and linked from t
 or together with the change that implements it. ADRs are immutable: a reversal adds a new ADR and
 marks the old one as superseded. Rejected alternatives are part of the record.
 
-The policy is enforced socially, as part of the definition of done in `agents.md`.
+The policy is enforced socially, as part of the definition of done in `AGENTS.md`.
 
 ## Alternatives considered
 

@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Instructions for AI coding agents (and humans) working in this repository. Read this file, then
-[`architecture.md`](architecture.md), before changing anything.
+[`ARCHITECTURE.md`](ARCHITECTURE.md), before changing anything.
 
 ## 1. Decision rule (mandatory)
 
@@ -129,7 +129,7 @@ Never work on two branches in one worktree, and never create a nested checkout i
    keep rate limits and quirks local.
 3. Add the station registry rows (provider, external id, coordinates, elevation, role).
 4. Add a contract fixture from a real response and a parsing test; use the fixture in all tests.
-5. Update `docs/data-sources.md` with endpoints, fields and caveats.
+5. Update `docs/DATA-SOURCES.md` with endpoints, fields and caveats.
 6. If the provider changes model behaviour (new elevation bands, new parameters), record it.
 
 ## 9. Definition of done
@@ -140,7 +140,7 @@ Never work on two branches in one worktree, and never create a nested checkout i
 - `bash -n` for any shell script.
 - If the change is visible in the UI, verify a hexagon click end-to-end (Playwright smoke test
   once it exists).
-- ADR written or updated; `docs/data-sources.md` / `architecture.md` updated where affected.
+- ADR written or updated; `docs/DATA-SOURCES.md` / `ARCHITECTURE.md` updated where affected.
 - No new runtime dependency without an ADR; no native module at all.
 
 ## 10. Things not to do
@@ -159,16 +159,7 @@ Never work on two branches in one worktree, and never create a nested checkout i
 | Question | File |
 | --- | --- |
 | Why does it work this way? | `docs/adr/` |
-| How is it structured? | `architecture.md` |
-| Which endpoint, which field, which caveat? | `docs/data-sources.md` |
-| What is installed, how do I run it? | `docs/setup.md` |
+| How is it structured? | `ARCHITECTURE.md` |
+| Which endpoint, which field, which caveat? | `docs/DATA-SOURCES.md` |
+| What is installed, how do I run it? | `docs/SETUP.md` |
 | What is in scope, what is the roadmap? | `README.md` |
-
-## 12. Discovery note
-
-This file is tracked as `agents.md`. Tools that auto-load `AGENTS.md` (uppercase) will only pick
-it up on a case-sensitive filesystem if it is renamed or linked:
-
-```bash
-git mv agents.md AGENTS.md          # or: ln -s agents.md AGENTS.md && git add AGENTS.md
-```

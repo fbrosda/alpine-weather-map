@@ -5,8 +5,8 @@ onto a high-resolution DEM using Uber H3 hexagons, so a valley, a slope and a su
 hundred metres apart can carry different values instead of one interpolated blob.
 
 **Status: documentation scaffold.** No code yet. The technical decisions taken so far are
-recorded in [`docs/adr/`](docs/adr/README.md); the design is in [`architecture.md`](architecture.md);
-working conventions for humans and AI agents are in [`agents.md`](agents.md).
+recorded in [`docs/adr/`](docs/adr/README.md); the design is in [`ARCHITECTURE.md`](ARCHITECTURE.md);
+working conventions for humans and AI agents are in [`AGENTS.md`](AGENTS.md).
 
 ## What it does
 
@@ -39,7 +39,7 @@ working conventions for humans and AI agents are in [`agents.md`](agents.md).
 ## Repository layout
 
 This repository uses the bare worktree-container layout (see
-[ADR-0010](docs/adr/0010-bare-worktree-repository-layout.md)): independent worktrees per
+[ADR-0010](docs/adr/0010-BARE-WORKTREE-REPOSITORY-LAYOUT.md)): independent worktrees per
 branch, so backend and frontend work never collide.
 
 ```text
@@ -70,10 +70,10 @@ docs/                 # architecture decision records and reference notes
 
 | Document | Content |
 | --- | --- |
-| [`architecture.md`](architecture.md) | System design, data flow, storage schema, API contract, model, milestones |
-| [`agents.md`](agents.md) | Workflow and rules for AI-assisted development; decision-recording policy |
-| [`docs/setup.md`](docs/setup.md) | Verified toolchain, install commands, dependency list |
-| [`docs/data-sources.md`](docs/data-sources.md) | Probed endpoints, field mappings, licences, caveats |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | System design, data flow, storage schema, API contract, model, milestones |
+| [`AGENTS.md`](AGENTS.md) | Workflow and rules for AI-assisted development; decision-recording policy |
+| [`docs/SETUP.md`](docs/SETUP.md) | Verified toolchain, install commands, dependency list |
+| [`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md) | Probed endpoints, field mappings, licences, caveats |
 | [`docs/adr/`](docs/adr/README.md) | Architecture Decision Records (every decision goes here) |
 
 ## Milestones
@@ -98,7 +98,7 @@ Tyrol through additional provider adapters.
 
 - **LWD Bayern** (Lawinenwarndienst Bayern) — alpine stations, 10-minute data. Public web data
   published without warranty; the API used here is undocumented. **Not redistributable** without
-  clarification; see [docs/data-sources.md](docs/data-sources.md).
+  clarification; see [docs/DATA-SOURCES.md](docs/DATA-SOURCES.md).
 - **Deutscher Wetterdienst (DWD)** — station observations via Bright Sky and the CDC open-data
   archive, licensed CC-BY 4.0; attribution required.
 - **Mapterhorn** — Terrarium DEM tiles, free with attribution (`© Mapterhorn`).

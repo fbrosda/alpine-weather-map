@@ -44,7 +44,7 @@ alpine-weather-map/
 ## Consequences
 
 - The repository root is not where files live; new contributors must be told to work in `main/`.
-- `AGENTS.md` discovery depends on the session's working directory being `main/` (see the note in
-  `agents.md` §12).
+- `AGENTS.md` discovery depends on the session's working directory being `main/`, since the
+  container root is not itself a checkout.
 - `git worktree list` is the source of truth for what is checked out where.
 - Removing a worktree requires it to be clean, which is a useful safety property for agent work.
