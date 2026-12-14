@@ -36,6 +36,11 @@ implementation must send an honest UA and poll no faster than the source cadence
 | `regionName` | `Bayerische Voralpen West` | 6 regions |
 | `updatedAt` | ISO timestamp | metadata edit time, not observation time |
 
+Adapter normalisation (verified 2026-12-14): `elevationM` is parsed as the **temperature-sensor**
+elevation (`altitudeTemperature`) when present, else snow, else wind, else the first number in
+`altitude` (e.g. Herzogstand -> 1575 m temp sensor, Zugspitze -> 2420 m Zugspitzplatt). `regionName`
+is kept as display metadata only (it never defines coverage).
+
 ### Station set (20, all above 1340 m)
 
 | Station | m | Station | m |
@@ -60,13 +65,13 @@ stations are required to make the product defensible (ADR-0004).
 
 | Field | Meaning | Verified detail |
 | --- | --- | --- |
-| `TS` | timestamp | 10-minute steps, `YYYY-MM-DD HH:MM:SS`, local time (no offset) |
-| `TL` | air temperature | observed e.g. `1.3` |
-| `TO` | surface/object temperature | semantics to confirm with the source's own legend |
+| `TS` | timestamp | 10-minute steps, `YYYY-MM-DD HH:MM:SS`, **local Bavarian time (no offset)**. Adapter parses as `Europe/Berlin` (CET/CEST DST-aware) and stores UTC epoch seconds. (verified 2026-12-14) |
+| `TL` | air temperature | observed e.g. `1.3` (°C) |
+| `TO` | surface/object temperature | observed e.g. `-2.8` (°C); exact semantics still to confirm with the source's own legend |
 | `HS` | snow depth (cm) | observed e.g. `40.4` |
 | `dd` | wind direction (°) | |
-| `ff` | wind speed | **unit must be confirmed** (m/s vs km/h) before display |
-| `ffBoe` | gust | same unit question |
+| `ff` | wind speed | **raw m/s**. Verified 2026-12-14 from the LWD webclient (`main-L57D6YNH.js`: displays `Math.round(ff * 3.6)` labelled `km/h`); adapter converts to km/h for the normalised `windSpeedKmh`. |
+| `ffBoe` | gust | same as `ff` (raw m/s, converted to km/h) |
 | `STATID` | internal | `0` in observed payloads |
 
 Retention observed: **364–365 points ≈ 2.5 days per station**, all 20 sampled stations live and
@@ -195,3 +200,7 @@ Every provider gets a checked-in fixture of a real response, reduced to a few re
 - `apps/backend/src/providers/<name>/__fixtures__/…json`
 - Tests parse the fixture; **no test calls a live API**.
 - A fixture update is its own commit with the probe date and the reason (new field, changed shape).
+
+Current fixtures:
+- `apps/backend/src/providers/lwd/__fixtures__/weatherstations-all.reduced.json` — 3 stations reduced from `GET /public/weatherstations/all` (probed 2026-12-14).
+- `apps/backend/src/providers/lwd/__fixtures__/weatherWeb-15.reduced.json` — 4 rows reduced from `GET /public/weatherWeb/15` Herzogstand (probed 2026-12-14).
