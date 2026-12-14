@@ -9,10 +9,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.json"
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "node ./node_modules/vitest/vitest.mjs run"
   },
   "dependencies": {
     "@alpine/shared": "workspace:*",
+    "maplibre-gl": "^6.22.0",
     "svelte": "^5.60.2"
   },
   "devDependencies": {

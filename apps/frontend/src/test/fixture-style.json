@@ -1,0 +1,53 @@
+{
+  "version": 8,
+  "name": "fixture",
+  "sources": {
+    "openmaptiles": {
+      "type": "vector",
+      "tiles": ["http://127.0.0.1:0/{z}/{x}/{y}.pbf"],
+      "maxzoom": 14
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": { "background-color": "#eef2f5" }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "water",
+      "paint": { "fill-color": "#9fd3ef" }
+    },
+    {
+      "id": "landcover",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landcover",
+      "paint": { "fill-color": "#dce8d7" }
+    },
+    {
+      "id": "road",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "paint": { "line-color": "#c8a45a", "line-width": 1 }
+    },
+    {
+      "id": "boundary",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "boundary",
+      "paint": { "line-color": "#8a7f96", "line-width": 1 }
+    },
+    {
+      "id": "place-label",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "layout": { "text-field": ["get", "name"] }
+    }
+  ]
+}

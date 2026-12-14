@@ -4,7 +4,9 @@ import { defineConfig } from "vite";
 /**
  * The dev server mirrors the deployment shape: loopback only, and the API is
  * proxied so the browser talks to one origin with no CORS setup (ADR-0014).
- * MapLibre and the basemap arrive with `feat/map-shell` (ADR-0015), not here.
+ * The map shell loads the hosted OpenFreeMap style by default (ADR-0015);
+ * tests/offline dev override it with VITE_BASEMAP_STYLE_URL pointing at a
+ * local fixture style.
  */
 export default defineConfig({
   plugins: [svelte()],
