@@ -1,0 +1,52 @@
+[
+  {
+    "stationId": "15",
+    "name": "Herzogstand",
+    "position": {
+      "lat": 47.60675397247621,
+      "lng": 11.311971351861473,
+      "alt": null
+    },
+    "altitude": "1625/1575 m ü. NN",
+    "altitudeSnowheight": "Herzogstand (1575 m)",
+    "altitudeTemperature": "Herzogstand (1575 m)",
+    "altitudeWind": "Fahrenberg (1625 m)",
+    "regionName": "Bayerische Voralpen West",
+    "type": "weather",
+    "url": "https://lawinenwarndienst.bayern.de/webclient/weather-station/15#stationHeader",
+    "updatedAt": "2026-11-24T11:06:52.079Z"
+  },
+  {
+    "stationId": "20",
+    "name": "Lenggrieser Hütte",
+    "position": {
+      "lng": 11.631882753800113,
+      "lat": 47.65190814666576
+    },
+    "altitude": "1340 m ü. NN",
+    "altitudeSnowheight": "Lenggrieser Hütte (1340 m)",
+    "altitudeTemperature": "Lenggrieser Hütte (1340 m)",
+    "altitudeWind": "Lenggrieser Hütte (1340 m)",
+    "regionName": "Bayerische Voralpen Mitte",
+    "type": "weather",
+    "url": "https://lawinenwarndienst.bayern.de/schnee-wetter-bayern/automatische-wetter-schnee-messstation/?weatherid=20",
+    "updatedAt": "2026-11-24T11:06:52.118Z"
+  },
+  {
+    "stationId": "3",
+    "name": "Zugspitze",
+    "position": {
+      "lat": 47.40745628486408,
+      "lng": 10.98466638165283,
+      "alt": null
+    },
+    "altitude": "2960/2420 m ü. NN",
+    "altitudeSnowheight": "Zugspitzplatt (2420 m)",
+    "altitudeTemperature": "Zugspitzplatt (2420 m)",
+    "altitudeWind": "Zugspitze (2960 m)",
+    "regionName": "Werdenfelser Alpen",
+    "type": "weather",
+    "url": "https://lawinenwarndienst.bayern.de/webclient/weather-station/3#stationHeader",
+    "updatedAt": "2026-11-24T11:06:52.108Z"
+  }
+]
