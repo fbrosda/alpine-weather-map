@@ -49,8 +49,10 @@ located. No ADR covered where that base map comes from. The constraints:
 
 ### Relief: Mapterhorn as one source used twice
 
-- One `raster-dem` source (`terrarium`, 512 px, display `maxzoom: 12` per ADR-0007) feeds both
-  `map.setTerrain()` and an explicit `hillshade` layer. Nothing about it is hosted by us.
+- One `raster-dem` source (`terrarium`, 512 px) feeds both `map.setTerrain()` and an explicit
+  `hillshade` layer. Nothing about it is hosted by us. The display `maxzoom` was raised from `12`
+  (ADR-0007) to `17` by
+  [ADR-0019](0019-FLAT-2D-CAMERA-WITH-TERRAIN-ON-AND-HIGHER-DEM-DISPLAY-ZOOM.md).
 - **Layer order, bottom to top**: background → water and landcover → **hillshade** (illumination
   315°, opacity ~0.3, tuned in M3 and recorded in the style) → roads and boundaries → place labels
   → weather hexagons (translucent) → weather legend and labels.
@@ -59,9 +61,11 @@ located. No ADR covered where that base map comes from. The constraints:
   rather than as a diagram.
 - Hexagon fill opacity has a floor so relief stays legible through the weather layer. The floor is a
   style value, not a data field; confidence still drives visual softening (ADR-0009).
-- Above z12 the DEM is overzoomed, so relief softens where the hexagons are largest. Accepted for
-  now; if it reads badly at res 9, that is a separate decision about a higher-zoom display DEM.
-- A "flat map" toggle (no terrain, no hillshade) exists for low-end clients and for debugging.
+- Relief is now available through z17
+  ([ADR-0019](0019-FLAT-2D-CAMERA-WITH-TERRAIN-ON-AND-HIGHER-DEM-DISPLAY-ZOOM.md)); the earlier
+  softening above z12 is no longer accepted as the default.
+- A "flat map" toggle (no terrain, no hillshade) exists for low-end clients and for debugging. It
+  is **off** by default: ADR-0019 keeps terrain and hillshade on while starting the camera flat.
 
 ### Attribution
 

@@ -12,12 +12,13 @@ export const DEFAULT_BASEMAP_STYLE_URL =
 export const BASEMAP_STYLE_URL: string =
   import.meta.env.VITE_BASEMAP_STYLE_URL?.trim() || DEFAULT_BASEMAP_STYLE_URL;
 
-/** Bavarian Alps: centred on the Karwendel/Wetterstein area. */
+/** Bavarian Alps: centred on the Allgäu in a flat, north-up view. */
 export const INITIAL_VIEW = {
-  center: [11.4, 47.45] as [number, number],
-  zoom: 9,
-  pitch: 45,
-  bearing: -20,
+  // Allgäu (Bavarian Alps) in 2D by default.
+  center: [10.28, 47.52] as [number, number],
+  zoom: 9.2,
+  pitch: 0,
+  bearing: 0,
   maxPitch: 80,
 } as const;
 
@@ -33,7 +34,9 @@ export const MAPTERHORN_DEM_SOURCE = {
   url: "https://tiles.mapterhorn.com/tilejson.json",
   tileSize: 512,
   encoding: "terrarium" as const,
-  maxzoom: 12,
+  // Mapterhorn serves DEM tiles to z17; keep source max higher than ADR's
+  // conservative display note so hillshade retains detail at high zoom.
+  maxzoom: 17,
   attribution: "© Mapterhorn",
 };
 
@@ -44,10 +47,21 @@ export const HILLSHADE_LAYER = {
   paint: {
     "hillshade-illumination-direction": 315,
     "hillshade-illumination-anchor": "map" as const,
-    "hillshade-exaggeration": 0.3,
-    "hillshade-shadow-color": "#5a5a5a",
+    // Tuned for readable relief without washing out labels/weather overlays.
+    "hillshade-exaggeration": [
+      "interpolate",
+      ["linear"],
+      ["zoom"],
+      8,
+      0.25,
+      11,
+      0.45,
+      14,
+      0.6,
+    ],
+    "hillshade-shadow-color": "#3f3f3f",
     "hillshade-highlight-color": "#ffffff",
-    "hillshade-accent-color": "#6b8f71",
+    "hillshade-accent-color": "#5f7f67",
   },
 };
 

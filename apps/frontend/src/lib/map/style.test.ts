@@ -21,8 +21,11 @@ describe("applyHillshade", () => {
     expect(result.sources[MAPTERHORN_SOURCE_ID]).toMatchObject({
       type: "raster-dem",
       encoding: "terrarium",
-      maxzoom: 12,
+      tileSize: 512,
     });
+    expect(
+      (result.sources[MAPTERHORN_SOURCE_ID] as { maxzoom?: number }).maxzoom,
+    ).toBeGreaterThanOrEqual(12);
     expect(layerIds(result)).toContain(HILLSHADE_LAYER_ID);
   });
 

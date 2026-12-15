@@ -14,11 +14,17 @@
   let terrainOn = $state(true);
   let basemapStatus: "loading" | "ready" | "fallback" = $state("loading");
   let basemapError: string | undefined = $state();
+  let mapError: string | undefined = $state();
+  let menuOpen = $state(false);
 
   function toggleTerrain(): void {
     if (!map) return;
     terrainOn = !terrainOn;
     setTerrainEnabled(map, terrainOn);
+  }
+
+  function toggleMenu(): void {
+    menuOpen = !menuOpen;
   }
 
   onMount(() => {
@@ -45,9 +51,15 @@
 
       shell = created;
       map = created.map;
+      created.map.on("error", (e) => {
+        const msg = (e as { error?: unknown }).error;
+        mapError =
+          msg instanceof Error ? msg.message : String(msg ?? "map error");
+        console.error("map error", msg);
+      });
       await created.ready;
       if (!destroyed) {
-        terrainOn = isTerrainEnabled(created.map);
+        terrainOn = isTerrainEnabled(created.map); // true: terrain on at a flat camera
         if (basemapStatus !== "fallback") {
           basemapStatus = "ready";
         }
@@ -63,47 +75,67 @@
 </script>
 
 <div class="app">
-  <header class="overlay">
-    <div>
-      <p class="eyebrow">Bavarian Alps</p>
-      <h1>Alpine Weather Map</h1>
-      <p class="sub">Terrain-aware weather model, not station dots.</p>
-    </div>
-    <div class="controls">
-      <button
-        type="button"
-        class="toggle"
-        aria-pressed={terrainOn}
-        onclick={toggleTerrain}
-        disabled={!map}
-      >
-        {terrainOn ? "Terrain on" : "Terrain off"}
-      </button>
-    </div>
+  <header class="topbar overlay">
+    <h1>Alpine Weather Map</h1>
+    <button
+      type="button"
+      class="menu-button"
+      aria-expanded={menuOpen}
+      aria-controls="map-menu"
+      onclick={toggleMenu}
+    >
+      {menuOpen ? "Close" : "Menu"}
+    </button>
   </header>
 
-  <div class="map" bind:this={container} data-testid="map"></div>
+  {#if menuOpen}
+    <div id="map-menu" class="menu overlay" aria-label="Map menu">
+      <p class="legend-title">Layers</p>
+      <ul>
+        <li><span class="swatch hillshade"></span>Hillshade / 3D terrain</li>
+        <li><span class="swatch weather"></span>Weather hexagons (next)</li>
+        <li><span class="swatch stations"></span>Reference stations (next)</li>
+      </ul>
+      <div class="menu-row">
+        <span>3D terrain</span>
+        <button
+          type="button"
+          class="toggle"
+          aria-pressed={terrainOn}
+          onclick={toggleTerrain}
+          disabled={!map}
+        >
+          {terrainOn ? "On" : "Off"}
+        </button>
+      </div>
+      {#if basemapStatus !== "ready"}
+        <p class="notice subtle" role="status">Status: {basemapStatus}</p>
+      {/if}
+      {#if basemapError}
+        <p class="notice" role="status">Basemap: {basemapError}</p>
+      {/if}
+      {#if mapError}
+        <p class="notice" role="status">Map: {mapError}</p>
+      {/if}
+      {#if basemapStatus === "fallback"}
+        <p class="notice" role="status">
+          Showing fallback background; weather data can still load.
+        </p>
+      {/if}
+    </div>
+  {/if}
 
-  <div class="legend overlay" aria-label="Map legend">
-    <p class="legend-title">Layers</p>
-    <ul>
-      <li><span class="swatch hillshade"></span>Hillshade / 3D terrain</li>
-      <li><span class="swatch weather"></span>Weather hexagons (next)</li>
-      <li><span class="swatch stations"></span>Reference stations (next)</li>
-    </ul>
-    {#if basemapStatus === "fallback"}
-      <p class="notice" role="status">
-        Basemap unavailable{basemapError ? `: ${basemapError}` : ""}. Showing
-        fallback background; weather data can still load.
-      </p>
-    {/if}
-  </div>
+  <div class="map" bind:this={container} data-testid="map"></div>
 </div>
 
 <style>
   :global(html, body, #app) {
     margin: 0;
     height: 100%;
+  }
+
+  :global(body) {
+    min-height: 100dvh;
   }
 
   :global(body) {
@@ -118,8 +150,10 @@
 
   .app {
     position: relative;
-    height: 100%;
+    height: 100vh;
     min-height: 100vh;
+    height: 100dvh;
+    min-height: 100dvh;
     overflow: hidden;
   }
 
@@ -136,45 +170,32 @@
     backdrop-filter: blur(6px);
   }
 
-  header {
+  /* Keep our UI above MapLibre controls on small screens. */
+  .topbar.overlay,
+  .menu.overlay {
+    z-index: 10;
+  }
+
+  .topbar {
     position: absolute;
     top: 12px;
     left: 12px;
-    z-index: 2;
     display: flex;
-    gap: 16px;
-    align-items: flex-start;
+    gap: 12px;
+    align-items: center;
     justify-content: space-between;
+    padding: 10px 12px;
     max-width: min(420px, calc(100vw - 24px));
-    padding: 12px 14px;
-  }
-
-  .eyebrow {
-    margin: 0 0 2px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #5a6472;
   }
 
   h1 {
     margin: 0;
-    font-size: 1.2rem;
+    font-size: 1.05rem;
     line-height: 1.2;
     letter-spacing: -0.01em;
   }
 
-  .sub {
-    margin: 4px 0 0;
-    font-size: 0.82rem;
-    color: #4f5967;
-  }
-
-  .controls {
-    flex-shrink: 0;
-  }
-
+  .menu-button,
   .toggle {
     font: inherit;
     font-size: 0.78rem;
@@ -186,6 +207,7 @@
     cursor: pointer;
   }
 
+  .menu-button:hover,
   .toggle:hover:enabled {
     background: #f0f3f6;
   }
@@ -195,13 +217,13 @@
     cursor: default;
   }
 
-  .legend {
+  .menu {
     position: absolute;
+    top: 64px;
     left: 12px;
-    bottom: 28px;
-    z-index: 2;
     padding: 10px 12px;
     font-size: 0.78rem;
+    min-width: 220px;
     max-width: min(320px, calc(100vw - 24px));
   }
 
@@ -223,6 +245,16 @@
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+
+  .menu-row {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(29, 35, 48, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .swatch {
@@ -254,22 +286,28 @@
     line-height: 1.35;
   }
 
+  .notice.subtle {
+    color: #5a6472;
+  }
+
+  /* Attribution sits on the very bottom edge; lift the scale control so the
+     two never overlap on narrow screens. */
+  :global(.maplibregl-ctrl-bottom-right) {
+    bottom: 0;
+  }
+
+  :global(.maplibregl-ctrl-bottom-left) {
+    bottom: 24px;
+  }
+
   @media (max-width: 640px) {
-    header {
-      gap: 10px;
-      padding: 10px 12px;
+    .topbar {
+      max-width: calc(100vw - 84px);
     }
 
-    h1 {
-      font-size: 1.05rem;
-    }
-
-    .sub {
-      display: none;
-    }
-
-    .legend {
-      bottom: 24px;
+    .menu {
+      top: 60px;
+      max-width: calc(100vw - 84px);
     }
   }
 
@@ -285,13 +323,9 @@
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
     }
 
-    .eyebrow,
-    .legend-title {
+    .legend-title,
+    .notice.subtle {
       color: #a8b3c2;
-    }
-
-    .sub {
-      color: #b8c2cf;
     }
 
     .toggle {

@@ -3,8 +3,17 @@ import {
   Map as MapLibreMap,
   NavigationControl,
   ScaleControl,
+  setWorkerUrl,
   type StyleSpecification,
 } from "maplibre-gl";
+
+let workerConfigured = false;
+function ensureWorker(): void {
+  if (workerConfigured || typeof window === "undefined") return;
+  // Stable same-origin path; copied into public/assets and served from dist/assets.
+  setWorkerUrl("/assets/maplibre-gl-worker.mjs");
+  workerConfigured = true;
+}
 import {
   BASEMAP_STYLE_URL,
   FALLBACK_STYLE,
@@ -12,7 +21,7 @@ import {
   INITIAL_VIEW,
   MAPTERHORN_SOURCE_ID,
 } from "./config.js";
-import { applyHillshade, requiredAttribution } from "./style.js";
+import { applyHillshade } from "./style.js";
 
 export interface CreateMapOptions {
   container: HTMLElement;
@@ -68,6 +77,7 @@ function removeTerrain(map: MapLibreMap): void {
 }
 
 export async function createMap(options: CreateMapOptions): Promise<MapShell> {
+  ensureWorker();
   const styleUrl = options.styleUrl ?? BASEMAP_STYLE_URL;
   const { style, degraded, error } = await resolveStyle(
     styleUrl,
@@ -94,13 +104,18 @@ export async function createMap(options: CreateMapOptions): Promise<MapShell> {
   map.addControl(
     new AttributionControl({
       compact: false,
-      customAttribution: requiredAttribution(),
+      // Source attribution already includes Mapterhorn; add the required
+      // basemap credits that the OpenFreeMap style omits.
+      customAttribution:
+        '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://openmaptiles.org/">OpenMapTiles</a>',
     }),
     "bottom-right",
   );
 
   const ready = new Promise<void>((resolve) => {
     map.once("load", () => {
+      // Flat camera, but terrain + hillshade are on by default (ADR-0015).
+      // The menu toggle switches to the flat-map debug/low-end view.
       if (!degraded && map.getSource(MAPTERHORN_SOURCE_ID)) {
         addTerrain(map);
       }

@@ -12,3 +12,6 @@ playwright-report/
 
 # Documentation is hand-wrapped prose, reviewed by reading; Prettier formats code.
 *.md
+
+# Vendored MapLibre worker: copied verbatim from node_modules, never reformatted.
+apps/frontend/public/assets/maplibre-gl-worker.mjs

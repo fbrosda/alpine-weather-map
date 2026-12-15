@@ -1,6 +1,6 @@
 # 0007. Mapterhorn DEM: local extract for precompute, capped raster for display, WASM decode
 
-- Status: Accepted (extent amended by [ADR-0013](0013-COVERAGE-FROM-STATION-DATA.md))
+- Status: Accepted (extent amended by [ADR-0013](0013-COVERAGE-FROM-STATION-DATA.md), display zoom amended by [ADR-0019](0019-FLAT-2D-CAMERA-WITH-TERRAIN-ON-AND-HIGHER-DEM-DISPLAY-ZOOM.md))
 - Date: 2026-12-13
 
 ## Context
@@ -22,7 +22,9 @@ wants a light raster for hillshade and 3D terrain.
   **WASM WebP decoder** (`@jsquash/webp`), and streams tile-by-tile into per-cell buckets. The
   extract is never served to browsers and never committed.
 - **Display** uses `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp` as a `raster-dem` source with
-  `encoding: terrarium`, `tileSize: 512`, `maxzoom: 12`; MapLibre overzooms above that.
+  `encoding: terrarium` and `tileSize: 512`. The original `maxzoom: 12` cap (with MapLibre overzoom)
+  is amended to `maxzoom: 17` by [ADR-0019](0019-FLAT-2D-CAMERA-WITH-TERRAIN-ON-AND-HIGHER-DEM-DISPLAY-ZOOM.md);
+  the precompute decision above is unaffected.
 - `sharp` is only a fallback if WASM throughput disappoints; it is a native module and therefore
   requires a new ADR.
 - Attribution `© Mapterhorn` in the UI.

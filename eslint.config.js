@@ -13,6 +13,8 @@ export default tseslint.config(
       "apps/backend/data/**",
       "test-results/**",
       "playwright-report/**",
+      // Vendored MapLibre worker is copied verbatim, not our source.
+      "apps/frontend/public/assets/maplibre-gl-worker.mjs",
     ],
   },
   js.configs.recommended,

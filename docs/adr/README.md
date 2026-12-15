@@ -26,6 +26,7 @@ new ADR and mark the old one `Superseded by ADR-XXXX`.
 | [0016](0016-TYPESCRIPT-SOURCE-WORKSPACES.md) | TypeScript source workspaces, no build step in development | Accepted | 2026-12-13 |
 | [0017](0017-ESLINT-AND-PRETTIER.md) | ESLint and Prettier for linting and formatting | Accepted | 2026-12-13 |
 | [0018](0018-VITEST-FOR-UNIT-TESTS.md) | Vitest for unit tests | Accepted | 2026-12-13 |
+| [0019](0019-FLAT-2D-CAMERA-WITH-TERRAIN-ON-AND-HIGHER-DEM-DISPLAY-ZOOM.md) | Flat 2D camera with terrain on and higher-zoom hillshade | Accepted | 2026-12-15 |
 
 ## Template
 
