@@ -86,16 +86,27 @@ public deployment. Fixtures for tests must be reduced and anonymised where pract
 
 | Endpoint | Use |
 | --- | --- |
-| `GET https://api.brightsky.dev/current_weather?dwd_station_id=<id>` | latest values, 10-minute fields (`temperature`, `wind_speed_10`, `wind_gust_speed_10`, `solar_10`, …) |
-| `GET https://api.brightsky.dev/weather?dwd_station_id=<id>&date=YYYY-MM-DD&last_date=…` | hourly records |
+| `GET https://api.brightsky.dev/current_weather?dwd_station_id=<id>` | latest 10-minute SYNOP-style values (`temperature`, `wind_speed_10/30/60`, `wind_direction_10/30/60`, gusts, …) |
+| `GET https://api.brightsky.dev/weather?dwd_station_id=<id>&date=YYYY-MM-DD&last_date=…` | hourly records (`temperature`, `wind_speed`, `wind_direction`, …) |
 | `GET https://api.brightsky.dev/synop?dwd_station_id=<id>&date=…` | 10-minute SYNOP-style records |
 
 Station metadata comes back inline in `sources[]`: `dwd_station_id`, `station_name`, `height`,
-`lat`, `lon`, `observation_type`. Zugspitze probe: `id 05792`, 2960 m, hourly record contains
-`temperature`, `wind_speed`, `wind_gust_speed`, `cloud_cover`, `condition`.
+`lat`, `lon`, `observation_type`. Probed 2026-12-14 (Kempten `02559`, Garmisch `01550`,
+Oberstdorf `03730`, Kiefersfelden `03679`, Zugspitze `05792`, Regensburg `04104`, München Stadt
+`03379`, Straubing `04911`).
 
-Notes: the `weather` endpoint **requires** `date` (a `422` otherwise); parameter availability
-differs per station (many `null`). Bright Sky has **no snow depth**.
+Notes / verified mapping (2026-12-14, see fixtures under
+`apps/backend/src/providers/dwd/__fixtures__/`):
+
+- `timestamp` is ISO-8601 with explicit offset (UTC in probes) and is stored as UTC epoch seconds.
+- `/current_weather` wind fields are suffixed (`wind_speed_10`, `wind_direction_10`, km/h,
+  10-minute mean); `/weather` uses hourly `wind_speed` / `wind_direction` (km/h). The adapter
+  prefers the 10-minute values when present.
+- The `/weather` endpoint **requires** `date` (422 otherwise). Availability differs per station
+  (many `null` fields). Bright Sky has **no snow depth**.
+- Adapter policy: honest `User-Agent`, capped concurrency, conditional requests (ETag /
+  If-Modified-Since, 304 reuse), retry/backoff on 429/5xx, and no polling faster than the source
+  cadence. Future timestamps and stale current observations are rejected (not resampled).
 
 ### DWD CDC (snow depth and long series)
 
@@ -105,13 +116,20 @@ Open-data archive, CC-BY 4.0:
 https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/daily/kl/recent/
 ```
 
-Daily KL files include snow depth (`SH`). Station lists are published as
-`KL_Tageswerte_Beschreibung_Stationen.txt` (fixed-width text). 10-minute CDC archives exist per
-parameter and are one zip **per station**, which is why Bright Sky is preferred for live values;
-the M1 spike decides between the two with a documented criterion (request count, politeness,
-freshness).
+Daily KL files (`tageswerte_KL_<SSSSS>_akt.zip`) contain `produkt_klima_tag_*.txt` with
+semicolon-delimited columns including `MESS_DATUM` (`YYYYMMDD`) and `SHK_TAG` (snow depth, cm);
+`-999` means missing. The CDC adapter maps `MESS_DATUM` to 00:00:00 UTC epoch seconds (a day bucket,
+not an observation instant) and normalises only `snowDepthCm` (other KL fields are out of scope).
 
-Attribution: “Deutscher Wetterdienst (DWD), CC-BY 4.0” in the UI.
+Publication lag (verified 2026-12-14): the `recent` daily KL product for station `02559` contained
+rows through `2026-12-13` while being fetched on `2026-12-14` (≈1 day lag; varies by station). The
+adapter therefore polls at most daily and treats CDC snow as a delayed daily value.
+
+Station lists are published as `KL_Tageswerte_Beschreibung_Stationen.txt` (fixed-width text).
+10-minute CDC archives exist per parameter and are one zip **per station**, which is why Bright Sky
+is preferred for live values.
+
+Attribution: “Deutscher Wetterdienst (DWD), CC-BY 4.0” must be shown in the UI (required).
 
 ## Mapterhorn — terrain
 
