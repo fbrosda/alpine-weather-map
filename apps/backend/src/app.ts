@@ -1,6 +1,8 @@
 import Fastify from "fastify";
 import type { FastifyInstance } from "fastify";
 import { registerRoutes } from "./routes/index.js";
+import type { RuntimeSnapshot } from "./snapshot.js";
+import type { LruCache } from "./tile-cache.js";
 
 export interface BuildAppOptions {
   readonly version: string;
@@ -8,6 +10,11 @@ export interface BuildAppOptions {
   readonly startedAt?: number;
   /** Fastify log level; omit to disable logging (tests). */
   readonly logLevel?: string;
+  /** Current snapshot provider. Omit for "no snapshot yet" (503/empty meta). */
+  readonly getSnapshot?: () => RuntimeSnapshot | null;
+  /** Tile cache; defaults to an internal LRU. */
+  readonly tileCache?: LruCache<Buffer>;
+  readonly tileMaxAgeSeconds?: number;
 }
 
 /**
@@ -24,6 +31,9 @@ export function buildApp(options: BuildAppOptions): FastifyInstance {
   app.register(registerRoutes, {
     version: options.version,
     startedAt: options.startedAt ?? Date.now(),
+    getSnapshot: options.getSnapshot,
+    tileCache: options.tileCache,
+    tileMaxAgeSeconds: options.tileMaxAgeSeconds,
   });
 
   return app;
