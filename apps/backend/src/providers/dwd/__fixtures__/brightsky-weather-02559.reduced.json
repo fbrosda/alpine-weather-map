@@ -1,0 +1,81 @@
+{
+  "weather": [
+    {
+      "timestamp": "2026-12-14T00:00:00+00:00",
+      "source_id": 6275,
+      "precipitation": 0.0,
+      "pressure_msl": 1023.2,
+      "sunshine": null,
+      "temperature": 4.9,
+      "wind_direction": 280,
+      "wind_speed": 10.1,
+      "cloud_cover": 100,
+      "dew_point": 1.9,
+      "relative_humidity": 81,
+      "visibility": 66500,
+      "wind_gust_direction": null,
+      "wind_gust_speed": 31.0,
+      "condition": "dry",
+      "precipitation_probability": null,
+      "precipitation_probability_6h": null,
+      "solar": null,
+      "icon": "cloudy"
+    },
+    {
+      "timestamp": "2026-12-14T01:00:00+00:00",
+      "source_id": 6275,
+      "precipitation": 0.0,
+      "pressure_msl": 1023.4,
+      "sunshine": 0.0,
+      "temperature": 4.2,
+      "wind_direction": 270,
+      "wind_speed": 8.6,
+      "cloud_cover": 100,
+      "dew_point": 1.5,
+      "relative_humidity": 83,
+      "visibility": 62000,
+      "wind_gust_direction": 280,
+      "wind_gust_speed": 24.1,
+      "condition": "dry",
+      "precipitation_probability": null,
+      "precipitation_probability_6h": null,
+      "solar": 0.0,
+      "icon": "cloudy"
+    },
+    {
+      "timestamp": "2099-01-01T00:00:00+00:00",
+      "source_id": 6275,
+      "precipitation": null,
+      "pressure_msl": null,
+      "sunshine": null,
+      "temperature": 99.0,
+      "wind_direction": null,
+      "wind_speed": null,
+      "cloud_cover": null,
+      "dew_point": null,
+      "relative_humidity": null,
+      "visibility": null,
+      "wind_gust_direction": null,
+      "wind_gust_speed": null,
+      "condition": null,
+      "precipitation_probability": null,
+      "precipitation_probability_6h": null,
+      "solar": null,
+      "icon": null
+    }
+  ],
+  "sources": [
+    {
+      "id": 6275,
+      "dwd_station_id": "02559",
+      "observation_type": "current",
+      "lat": 47.72,
+      "lon": 10.33,
+      "height": 705.0,
+      "station_name": "KEMPTEN",
+      "wmo_station_id": "10946",
+      "first_record": "2026-12-12T21:00:00+00:00",
+      "last_record": "2026-12-14T20:00:00+00:00"
+    }
+  ]
+}

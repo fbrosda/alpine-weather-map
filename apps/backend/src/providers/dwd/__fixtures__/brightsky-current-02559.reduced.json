@@ -1,0 +1,48 @@
+{
+  "weather": {
+    "source_id": 11803,
+    "timestamp": "2026-12-14T20:30:00+00:00",
+    "cloud_cover": 100,
+    "condition": "dry",
+    "dew_point": 2.13,
+    "solar_10": null,
+    "solar_30": null,
+    "solar_60": null,
+    "precipitation_10": 0.0,
+    "precipitation_30": 0.0,
+    "precipitation_60": 0.0,
+    "pressure_msl": 1029.0,
+    "relative_humidity": 84,
+    "visibility": 43384,
+    "wind_direction_10": 230,
+    "wind_direction_30": 233,
+    "wind_direction_60": 237,
+    "wind_speed_10": 5.4,
+    "wind_speed_30": 6.8,
+    "wind_speed_60": 8.6,
+    "wind_gust_direction_10": 240,
+    "wind_gust_direction_30": 240,
+    "wind_gust_direction_60": 250,
+    "wind_gust_speed_10": 12.2,
+    "wind_gust_speed_30": 26.3,
+    "wind_gust_speed_60": 27.7,
+    "sunshine_30": null,
+    "sunshine_60": null,
+    "temperature": 4.6,
+    "icon": "cloudy"
+  },
+  "sources": [
+    {
+      "id": 11803,
+      "dwd_station_id": "02559",
+      "observation_type": "synop",
+      "lat": 47.7233,
+      "lon": 10.3348,
+      "height": 705.2,
+      "station_name": "Kempten",
+      "wmo_station_id": "10946",
+      "first_record": "2026-12-13T14:30:00+00:00",
+      "last_record": "2026-12-14T20:30:00+00:00"
+    }
+  ]
+}
